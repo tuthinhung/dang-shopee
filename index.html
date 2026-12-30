@@ -1,0 +1,35 @@
+<!doctype html><html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-title" content="Đăng Shopee">
+<title>Đăng Shopee</title>
+<style>body{font:17px/1.5 system-ui;margin:0 auto;max-width:560px;padding:16px;background:#f4f7f2;color:#1d2b1d}summary{font-weight:700;font-size:19px;padding:12px 0}section{background:#fff;border-radius:12px;padding:16px;margin:10px 0;box-shadow:0 1px 4px #0002}h3{margin:0 0 8px}img{width:100%;max-height:320px;object-fit:contain;border-radius:8px}button{display:block;width:100%;font:inherit;padding:14px;margin:8px 0;border:0;border-radius:8px;background:#2e7d32;color:#fff}button:disabled{background:#9aa89a}label{display:block;padding:8px 0}section.xong{opacity:.45}p{margin:8px 0}</style>
+<h1>Đăng Shopee</h1><p>Bấm <b>Tải video</b>, đợi nút đổi thành <b>Lưu video</b> rồi bấm lần nữa.</p><main></main>
+<script src="ds.js"></script>
+<script>
+document.querySelector('script[src="ds.js"]').remove();
+const nhom={};
+for(const v of DS){
+ if(!nhom[v.nhom]){const d=document.createElement('details');d.innerHTML='<summary></summary>';document.querySelector('main').append(d);nhom[v.nhom]=d}
+ const s=document.createElement('section'),khoa=v.id+':'+v.co;
+ s.innerHTML=`<h3></h3>${v.bia?`<img loading="lazy" src="video/${v.id}.jpg?v=${v.co}" alt="">`:''}<button class="l">Tải video</button><p></p><button class="c">Chép câu đăng</button><label><input type="checkbox"> Đã đăng</label>`;
+ s.querySelector('h3').textContent=v.ten;s.querySelector('p').textContent=v.chu;
+ const l=s.querySelector('.l'),c=s.querySelector('.c'),k=s.querySelector('input');
+ k.checked=localStorage.getItem(khoa)==='1';s.classList.toggle('xong',k.checked);
+ k.onchange=()=>{localStorage.setItem(khoa,k.checked?'1':'0');s.classList.toggle('xong',k.checked);dem()};
+ c.onclick=async()=>{try{await navigator.clipboard.writeText(v.chu);c.textContent='Đã chép'}catch(e){c.textContent='Không chép được, chị giữ tay vào chữ để chép'}setTimeout(()=>c.textContent='Chép câu đăng',2000)};
+ // iPhone chỉ cho mở bảng lưu ngay lúc bấm, nên tải trước rồi bấm lần hai
+ const tai=()=>{l.disabled=true;l.textContent='Đang tải video...';
+  fetch(`video/${v.id}.mp4?v=${v.co}`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{
+   const f=new File([b],v.id+'.mp4',{type:'video/mp4'});l.disabled=false;l.textContent='Lưu video';
+   l.onclick=async()=>{
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
+   };
+  }).catch(()=>{l.disabled=false;l.textContent='Tải lỗi, bấm để thử lại'})};
+ l.onclick=tai;
+ nhom[v.nhom].append(s);
+}
+function dem(){for(const[t,d]of Object.entries(nhom)){const c=DS.filter(v=>v.nhom===t),x=c.filter(v=>localStorage.getItem(v.id+':'+v.co)==='1').length;d.querySelector('summary').textContent=`${t} (đã đăng ${x}/${c.length})`}}
+dem();
+</script>
